@@ -2,68 +2,48 @@ import tkinter as tk
 from tkinter import ttk
 
 class VistaPacientes(ttk.LabelFrame):
-    def __init__(self, parent, coleccion, funcion_al_clicar, controlador):
+    def __init__(self, parent, controlador):
+        # Ahora solo recibimos parent y controlador
         super().__init__(parent, text=" Pacientes ", padding=10)
-        self.coleccion = coleccion
-        self.aviso_main = funcion_al_clicar
         self.controlador = controlador
 
-        self.tabla = ttk.Treeview(self, columns=("Nombre", "Apellido"), show="headings")
+        # 1. Definimos las columnas (añadimos ID pero lo ocultamos o lo usamos)
+        self.tabla = ttk.Treeview(self, columns=("ID", "Nombre", "Apellido"), show="headings")
+        self.tabla.heading("ID", text="ID")
         self.tabla.heading("Nombre", text="Nombre")
         self.tabla.heading("Apellido", text="Apellido")
+        
+        # Opcional: Ocultar la columna ID para que quede más bonito
+        self.tabla.column("ID", width=0, stretch=tk.NO)
+        
         self.tabla.pack(fill=tk.BOTH, expand=True)
 
-        self.tabla.bind("<<TreeviewSelect>>", self._on_select)
-        self.cargar_datos()
-        # Le decimos a la tabla que cuando cambie la selección (clic), ejecute nuestra función
+        # 2. El sensor de clics: llama a una única función interna
         self.tabla.bind("<<TreeviewSelect>>", self._al_seleccionar_fila)
 
+    def cargar_pacientes(self, lista_objetos):
+        """
+        Este método lo llama el Controlador. 
+        Recibe una lista de objetos PacienteSchema (Pydantic).
+        """
+        # Limpiar la tabla antes de cargar
+        for i in self.tabla.get_children():
+            self.tabla.delete(i)
+            
+        # Insertar los objetos usando sus atributos
+        for p in lista_objetos:
+            self.tabla.insert("", tk.END, values=(p.id, p.nombre, p.apellido))
+
     def _al_seleccionar_fila(self, event):
+        """Se activa al hacer clic en un paciente"""
         seleccion = self.tabla.selection()
         if seleccion:
-            # Obtenemos los datos de la fila seleccionada
             item = self.tabla.item(seleccion[0])
             valores = item['values']
             
             if valores:
-                # El ID es el primer valor (índice 0)
+                # El ID es el primer valor que metimos en la tabla
                 id_paciente = valores[0]
                 
-                # Llamamos al método del controlador que gestiona todo el proceso
+                # Avisamos al controlador de que el paciente ha cambiado
                 self.controlador.gestionar_cambio_paciente(id_paciente)
-
-    def cargar_datos(self):
-        for p in self.coleccion.find():
-            self.tabla.insert("", tk.END, iid=str(p["_id"]), values=(p["nombre"], p["apellido"]))
-
-    def _on_select(self, event):
-        seleccion = self.tabla.selection()
-        if seleccion:
-            # Le pasamos el ID del paciente al main
-            self.aviso_main(seleccion[0])
-            import tkinter as tk
-from tkinter import ttk
-
-class VistaPacientes(ttk.LabelFrame):
-    def __init__(self, parent, coleccion, funcion_al_clicar):
-        super().__init__(parent, text=" Pacientes ", padding=10)
-        self.coleccion = coleccion
-        self.aviso_al_jefe = funcion_al_clicar # El teléfono del jefe
-
-        self.tabla = ttk.Treeview(self, columns=("Nombre", "Apellido"), show="headings")
-        self.tabla.heading("Nombre", text="Nombre")
-        self.tabla.heading("Apellido", text="Apellido")
-        self.tabla.pack(fill=tk.BOTH, expand=True)
-
-        self.tabla.bind("<<TreeviewSelect>>", self._on_select)
-        self.cargar_datos()
-
-    def cargar_datos(self):
-        for p in self.coleccion.find():
-            self.tabla.insert("", tk.END, iid=str(p["_id"]), values=(p["nombre"], p["apellido"]))
-
-    def _on_select(self, event):
-        seleccion = self.tabla.selection()
-        if seleccion:
-            # Le pasamos el ID del paciente al main
-            self.aviso_al_jefe(seleccion[0])

@@ -2,9 +2,9 @@ import tkinter as tk
 from tkinter import ttk
 
 class VistaTensiones(ttk.LabelFrame):
-    def __init__(self, parent, coleccion):
+    def __init__(self, parent, controlador):
         super().__init__(parent, text=" Historial de Tensiones ", padding=10)
-        self.coleccion = coleccion
+        self.controlador = controlador
 
         columnas = ("Fecha", "Sistolica", "Diastolica")
         self.tabla = ttk.Treeview(self, columns=columnas, show="headings")
@@ -21,16 +21,20 @@ class VistaTensiones(ttk.LabelFrame):
         self.lbl_media.pack(side=tk.BOTTOM, fill=tk.X)
 
     def limpiar_y_cargar(self, id_paciente):
-        for i in self.tabla.get_children(): self.tabla.delete(i)
-        
-        for t in self.coleccion.find({"id_paciente": id_paciente}):
-            v = t.get("valores", {})
-            self.tabla.insert("", tk.END, values=(t.get("fecha"), v.get("sistolica"), v.get("diastolica")))
+    # 1. Limpiar
+        for i in self.tabla.get_children(): 
+            self.tabla.delete(i)
     
+    # 2. Pedir datos al controlador (Él sabe usar el Repo y Pydantic)
+        tensiones = self.controlador.repo_tensiones.obtener_por_paciente(id_paciente)
+    
+    # 3. Pintar (Sin .get(), porque son objetos Pydantic)
+        for t in tensiones:
+            self.tabla.insert("", tk.END, values=(t.fecha, t.sistolica, t.diastolica))
     def actualizar_texto_media(self, mensaje):
         """
         El controlador llamará a este método pasándole 
-        el string ya cocinado.
+        el string.
         """
         self.lbl_media.config(text=mensaje)
 

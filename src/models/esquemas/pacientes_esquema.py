@@ -1,27 +1,13 @@
-class Paciente:
-    def __init__(self, nombre, apellido, edad, genero, id_mongo=None):
-        self.id = str(id_mongo) if id_mongo else None
-        self.nombre = str(nombre)
-        self.apellido = str(apellido)
-        self.edad = int(edad)
-        self.genero = str(genero)
+from pydantic import BaseModel, Field
+from typing import Optional
 
-    def to_dict(self):
-        """Convierte el objeto a diccionario para guardarlo en MongoDB"""
-        return {
-            "nombre": self.nombre,
-            "apellido": self.apellido,
-            "edad": self.edad,
-            "genero": self.genero
-        }
+class PacienteSchema(BaseModel):
+    # El alias permite que Pydantic lea "_id" de Mongo y lo guarde como "id"
+    id: Optional[str] = Field(None, alias="_id")
+    nombre: str
+    apellido: str
+    genero: str = "No especificado"
 
-    @staticmethod
-    def from_dict(data):
-        """Crea un objeto Paciente desde un diccionario de MongoDB"""
-        return Paciente(
-            id_mongo=data.get("_id"),
-            nombre=data.get("nombre"),
-            apellido=data.get("apellido"),
-            edad=data.get("edad"),
-            genero=data.get("genero")
-        )
+    class Config:
+        # Esto es necesario para que reconozca los alias (_id) al cargar datos
+        populate_by_name = True
