@@ -1,24 +1,48 @@
 import tkinter as tk
 from tkinter import ttk
 
-class VistaPacientes(ttk.LabelFrame):
+class VistaPacientes(ttk.Frame): # <-- Cambiado de LabelFrame a Frame para eliminar el borde gris rígido
     def __init__(self, parent, controlador):
-        # Ahora solo recibimos parent y controlador
-        super().__init__(parent, text=" Pacientes ", padding=10)
+        # Heredamos usando el estilo clínico plano que elimina el recuadro gris antiguo
+        super().__init__(parent, style="FondoClinico.TFrame")
         self.controlador = controlador
 
-        # 1. Definimos las columnas (añadimos ID pero lo ocultamos o lo usamos)
-        self.tabla = ttk.Treeview(self, columns=("ID", "Nombre", "Apellido"), show="headings")
+        # ADORNO: Un título limpio, plano y moderno dentro de la vista
+        self.lbl_titulo = tk.Label(
+            self, 
+            text="📋 LISTADO DE PACIENTES", 
+            font=("Arial", 10, "bold"), 
+            bg="#abd5fe", # Tu COLOR_FONDO
+            fg="#1e3a8a"  # Azul oscuro a juego con tu Navbar
+        )
+        self.lbl_titulo.pack(anchor="w", pady=(0, 8))
+
+        # Creamos el contenedor interno para la tabla usando también el fondo clínico
+        marco_interno = ttk.Frame(self, style="FondoClinico.TFrame")
+        marco_interno.pack(fill=tk.BOTH, expand=True, padx=(0, 5))
+
+        # 1. Definimos las columnas
+        self.tabla = ttk.Treeview(marco_interno, columns=("ID", "Nombre", "Apellido"), show="headings")
         self.tabla.heading("ID", text="ID")
         self.tabla.heading("Nombre", text="Nombre")
         self.tabla.heading("Apellido", text="Apellido")
         
-        # Opcional: Ocultar la columna ID para que quede más bonito
-        self.tabla.column("ID", width=0, stretch=tk.NO)
+        # Ocultamos la columna ID blindándola con minwidth=0
+        self.tabla.column("ID", width=0, minwidth=0, stretch=tk.NO)
         
-        self.tabla.pack(fill=tk.BOTH, expand=True)
+        # Repartimos el ancho del Nombre y Apellido
+        self.tabla.column("Nombre", width=180, anchor="w", stretch=tk.YES)
+        self.tabla.column("Apellido", width=180, anchor="w", stretch=tk.YES)
+        
+        # Añadimos el scrollbar elegante integrado en el lateral derecho
+        scrollbar = ttk.Scrollbar(marco_interno, orient="vertical", command=self.tabla.yview)
+        self.tabla.configure(yscrollcommand=scrollbar.set)
+        
+        # Empaquetamos la tabla a la izquierda y el scrollbar a la derecha
+        self.tabla.pack(side="left", fill=tk.BOTH, expand=True)
+        scrollbar.pack(side="right", fill="y")
 
-        # 2. El sensor de clics: llama a una única función interna
+        # 2. El sensor de clics intacto
         self.tabla.bind("<<TreeviewSelect>>", self._al_seleccionar_fila)
 
     def cargar_pacientes(self, lista_objetos):

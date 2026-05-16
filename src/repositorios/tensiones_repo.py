@@ -1,4 +1,4 @@
-from models.esquemas.tensiones_esquema import TensionSchema
+from esquemas.tensiones_esquema import TensionSchema
 from bson import ObjectId
 
 class TensionRepository:

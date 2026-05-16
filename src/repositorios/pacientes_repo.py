@@ -1,4 +1,4 @@
-from models.esquemas.pacientes_esquema import PacienteSchema
+from esquemas.pacientes_esquema import PacienteSchema
 
 class PacienteRepository:
     def __init__(self, db):
