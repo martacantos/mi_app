@@ -78,22 +78,6 @@ class MainWindow(tk.Frame):
         )
         self.btn_nav_salir.pack(side=tk.RIGHT, fill=tk.Y, padx=0)
 
-        # Botón para Ver Tablas de Pacientes (Derecha, al lado de salir)
-        self.btn_nav_tablas = tk.Button(
-            self.navbar,
-            text="📋 Ver Tablas Pacientes",
-            font=("Arial", 9, "bold"),
-            bg=self.COLOR_BOTON_NAV,
-            fg="white",
-            bd=0,
-            relief="flat",
-            activebackground="#1d4ed8",
-            activeforeground="white",
-            command=self.controlador.mostrar_vista_tablas,
-            padx=15,
-            cursor="hand2"
-        )
-        self.btn_nav_tablas.pack(side=tk.RIGHT, fill=tk.Y, padx=1)
 
         # 🏠 BOTÓN: Inicio 
         self.btn_nav_inicio = tk.Button(
@@ -112,10 +96,6 @@ class MainWindow(tk.Frame):
         )
         self.btn_nav_inicio.pack(side=tk.RIGHT, fill=tk.Y, padx=1)
         
-        # Efecto Hover para los botones del Navbar (opcional, los hace más dinámicos)
-        self.btn_nav_tablas.bind("<Enter>", lambda e: self.btn_nav_tablas.config(bg="#1d4ed8"))
-        self.btn_nav_tablas.bind("<Leave>", lambda e: self.btn_nav_tablas.config(bg=self.COLOR_BOTON_NAV))
-
         # 4. Contenedor donde se montarán las vistas debajo de la barra
         self.contenedor_vistas = ttk.Frame(self, style="FondoClinico.TFrame")
         self.contenedor_vistas.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
@@ -136,17 +116,15 @@ class MainWindow(tk.Frame):
         )
         self.lbl_bienvenida.pack(pady=(0, 15))
 
-        self.btn_grande = tk.Button(
-            self.frame_inicio, 
-            text="VER LISTADO DE PACIENTES", 
-            font=("Arial", 11, "bold"),
-            bg=self.COLOR_BOTON,
-            fg=self.COLOR_TEXTO_BTN,
-            activebackground="#2563eb",
-            activeforeground="white",
-            bd=0,
-            command=self.controlador.mostrar_vista_tablas,
-            width=30,
-            cursor="hand2"
-        )
-        self.btn_grande.pack(pady=20, ipady=12)
+        # EN TU MAINWINDOW: Sustituye el botón grande único por estos tres botones funcionales:
+        tk.Button(self.frame_inicio, text="🛡️ ROL: ADMINISTRADOR", font=("Arial", 11, "bold"),
+                  bg=self.COLOR_BOTON, fg="white", bd=0, width=25,
+                  command=self.controlador.iniciar_rol_admin, cursor="hand2").pack(pady=5, ipady=8)
+
+        tk.Button(self.frame_inicio, text="🩺 ROL: MÉDICO", font=("Arial", 11, "bold"),
+                  bg=self.COLOR_BOTON, fg="white", bd=0, width=25,
+                  command=self.controlador.iniciar_rol_medico, cursor="hand2").pack(pady=5, ipady=8)
+
+        tk.Button(self.frame_inicio, text="💉 ROL: ENFERMERO", font=("Arial", 11, "bold"),
+                  bg=self.COLOR_BOTON, fg="white", bd=0, width=25,
+                  command=self.controlador.iniciar_rol_enfermero, cursor="hand2").pack(pady=5, ipady=8)
